@@ -24,6 +24,7 @@ families and their trainer variants. Deployed on GitHub Pages: **https://wenshan
 | Path | Purpose |
 |------|---------|
 | `index.html` | The **entire app + all data**. `const CARDS = [...]` (~500 entries) and `const JPRICE = {...}`. |
+| `missing.html` | **缺卡清单** page (EN want list, grouped by family). Derives the list live from `index.html`'s `CARDS`; PriceCharting data lives in its own `const PC = {...}` (see §5). |
 | `sw.js` | PWA service worker. `CACHE='fmc-v2'`; HTML network-first, images cache-first. |
 | `manifest.webmanifest`, `icons/` | PWA manifest + app icons (root `icons/`, distinct from `images/icons/`). |
 | `images/` | All card images. `images/icons/` holds the 6 dex family sprites. |
@@ -159,6 +160,16 @@ one dex group. Ids are arbitrary short strings (`z18`, `m117`, `pAR28`, `m203ir`
   code), JP raw price from **snkrdunk** (`scripts/snkr-ids.json` maps a JPRICE key → snkrdunk card id).
   Only raw/ungraded is updated; PSA numbers are left alone. Anything unmapped is skipped. **Extend
   those two JSON files** whenever you confirm a set code or a snkrdunk id.
+- **缺卡清单 (`missing.html`)** — one row per *unowned EN printing* (a dual card missing both prints
+  gives two rows: 1ED and UNL). Nothing to maintain for the list itself; it fetches `index.html` and
+  re-derives on every load. Per-row PriceCharting data goes in `const PC = {...}` inside
+  `missing.html`, keyed `"<name>|<set>|<number>|<variant>"` (`variant`: `n` normal/single, `h`
+  holo/reverse, `1ed`, `unl`; `number` is the entry's raw `number`, not `numDisplay`), value
+  `{ url, img, raw, g10, g9, g8, g7, g6, g5 }` in **USD** (`null` for a missing tier); set `PC_DATE`.
+  `img` is the **real scan of that exact variant** (true reverse-holo / 1st-ed image), saved under
+  `images/pc/`. Rows without a `PC` record fall back to the inline weekly price (shown with `≈` and a
+  `参考价` tag) and holo rows borrowing the common scan show `代图`. PriceCharting can only be read
+  through the user's real Chrome (Claude in Chrome), never curl — see §9.
 - **Live-price link** in the UI: `pcUrl()` builds a PriceCharting search `pokemon <name> <number>`.
   For split-finish cards (e.g. Slowbro 82 common+holo) keep the query to just name+number — **no extra
   words**. A `pc:` field on an entry overrides the generated URL.

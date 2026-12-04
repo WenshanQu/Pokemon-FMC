@@ -6,6 +6,7 @@ const CACHE = 'fmc-v2';
 const SHELL = [
   './',
   './index.html',
+  './missing.html',
   './manifest.webmanifest',
   './icons/pokeball-v2.png',
   './icons/icon-512.png',

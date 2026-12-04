@@ -204,6 +204,7 @@
   body.search-hidden .searchbox { transform: translateY(-135%); }
   .modebtn { flex: 0 0 auto; background: var(--card-bg); border: 1px solid var(--border); color: var(--text-dim); font-size: 13px; font-weight: 700; padding: 6px 18px; border-radius: 99px; cursor: pointer; }
   .modebtn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .modelink { flex: 0 0 auto; background: var(--card-bg); border: 1px solid var(--border); color: var(--text-dim); font-size: 13px; font-weight: 700; padding: 6px 18px; border-radius: 99px; text-decoration: none; }
 
   .dex-sec { margin: 0 0 26px; }
   .dex-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding: 0 2px; gap: 10px; }
@@ -332,6 +333,7 @@
   <div class="moderow">
     <button class="modebtn active" data-mode="dex">📖 图鉴</button>
     <button class="modebtn" data-mode="grid">📚 库</button>
+    <a class="modelink" href="missing.html">🎯 缺卡</a>
   </div>
   <div class="hint" id="hint"></div>
   </div>

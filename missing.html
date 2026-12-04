@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>缺卡清单 · Pokémon Find My Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f4efe4">
+<link rel="apple-touch-icon" href="icons/pokeball-v2.png">
+<style>
+  :root {
+    --bg: #f5f6f7;
+    --card-bg: #ffffff;
+    --card-bg-2: #edeff1;
+    --text: #1e2227;
+    --text-dim: #888f97;
+    --accent: #5d6b78;
+    --gold: #c49a3f;
+    --blue: #5f8fa8;
+    --green: #6ba05c;
+    --border: #e4e7ea;
+    --shadow: 0 1px 2px rgba(20,28,40,.04), 0 6px 20px rgba(20,28,40,.05);
+    --radius: 15px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+    min-height: 100vh; padding-bottom: calc(40px + env(safe-area-inset-bottom));
+  }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255,255,255,.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    padding: calc(10px + env(safe-area-inset-top)) 0 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .headwrap { max-width: 1500px; margin: 0 auto; }
+  .toprow { display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+  .back {
+    flex: none; text-decoration: none; color: var(--text-dim); font-size: 13px; font-weight: 700;
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 99px; padding: 6px 12px;
+  }
+  h1 {
+    flex: 1; min-width: 0; font-family: 'Fredoka', 'PingFang SC', system-ui, sans-serif;
+    font-size: clamp(21px, 5.6vw, 30px); font-weight: 600; letter-spacing: .5px; line-height: 1.1;
+  }
+  .cur { flex: none; display: flex; background: var(--card-bg-2); border: 1px solid var(--border); border-radius: 99px; padding: 3px; }
+  .cur button {
+    border: 0; background: transparent; color: var(--text-dim); font-size: 12px; font-weight: 700;
+    padding: 5px 10px; border-radius: 99px; cursor: pointer; font-family: inherit;
+  }
+  .cur button.active { background: var(--accent); color: #fff; }
+  .sumline { padding: 6px 14px 0; font-size: 12.5px; color: var(--text-dim); font-weight: 600; }
+  .sumline b { color: var(--text); font-weight: 700; }
+
+  .chips {
+    display: flex; gap: 7px; overflow-x: auto; padding: 10px 14px 2px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; display: flex; align-items: center; gap: 5px;
+    background: var(--card-bg); border: 1px solid var(--border); color: var(--text-dim);
+    font-size: 13px; font-weight: 700; padding: 5px 12px 5px 8px; border-radius: 99px; cursor: pointer; font-family: inherit;
+  }
+  .chip img { width: 22px; height: 22px; object-fit: contain; image-rendering: pixelated; }
+  .chip.noicon { padding-left: 12px; }
+  .chip .n { font-weight: 600; opacity: .75; font-size: 12px; }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .toolrow { display: flex; gap: 8px; max-width: 1500px; margin: 0 auto; padding: 12px 12px 0; }
+  .toolrow input, .toolrow select {
+    background: var(--card-bg); border: 1.5px solid var(--border); border-radius: 12px; color: var(--text);
+    font-size: 16px; padding: 8px 12px; outline: none; font-family: inherit; min-width: 0;
+  }
+  .toolrow input { flex: 1; }
+  .toolrow select { flex: none; font-size: 14px; font-weight: 600; color: var(--accent); padding-right: 8px; }
+  .toolrow input:focus, .toolrow select:focus { border-color: var(--accent); }
+
+  main { max-width: 1500px; margin: 0 auto; padding: 14px 12px 0; }
+  .sec { margin-bottom: 26px; }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; padding: 0 2px; }
+  .sec-fam { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .sec-fam img { width: 40px; height: 40px; object-fit: contain; image-rendering: pixelated; flex: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.22)); }
+  .sec-fam span { font-family: 'Fredoka', system-ui, sans-serif; font-size: 25px; font-weight: 700; line-height: 1.05; }
+  .sec-sum { flex: none; text-align: right; font-size: 12.5px; color: var(--text-dim); font-weight: 700; line-height: 1.35; white-space: nowrap; }
+  .sec-sum b { color: var(--text); }
+  @media (min-width: 481px) { .sec-fam img { width: 46px; height: 46px; } .sec-fam span { font-size: 30px; } }
+
+  .list { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 700px)  { .list { grid-template-columns: 1fr 1fr; gap: 12px; } }
+  @media (min-width: 1100px) { .list { grid-template-columns: 1fr 1fr 1fr; } }
+
+  .wcard {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 11px;
+    display: grid; grid-template-columns: 84px 1fr; column-gap: 12px; row-gap: 10px; align-items: start;
+  }
+  .wimg { position: relative; width: 84px; aspect-ratio: 5 / 7; border-radius: 7px; overflow: hidden; background: var(--card-bg-2); cursor: zoom-in; }
+  .wimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .wimg .alt {
+    position: absolute; bottom: 4px; left: 4px; font-size: 9px; font-weight: 700; color: #fff;
+    background: rgba(196,118,44,.92); padding: 1.5px 6px; border-radius: 6px; letter-spacing: .3px;
+  }
+  .noimg { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-dim); }
+  .winfo { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .wname { font-size: 16px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .wmeta { font-size: 12.5px; color: var(--text-dim); line-height: 1.35; }
+  .wmeta b { color: var(--text); font-weight: 700; }
+  .wtags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tag { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .tag.h   { background: linear-gradient(135deg,#f6d878,#e0a83c); color: #5a3d00; }
+  .tag.c   { background: var(--card-bg-2); color: #6f7780; border: 1px solid var(--border); }
+  .tag.e1  { background: #1e2227; color: #fff; }
+  .tag.unl { background: rgba(95,143,168,.16); color: #3f6f88; border: 1px solid rgba(95,143,168,.4); }
+  .wraw { display: flex; align-items: baseline; gap: 7px; margin-top: 1px; }
+  .wraw .lbl { font-size: 11.5px; color: var(--text-dim); font-weight: 700; }
+  .wraw .val { font-size: 19px; font-weight: 800; color: var(--blue); letter-spacing: -.2px; font-variant-numeric: tabular-nums; }
+  .wraw .val.na { color: var(--text-dim); font-weight: 600; font-size: 15px; }
+  .wraw .sub { font-size: 11px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+
+  .grades { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .g { background: var(--card-bg-2); border-radius: 9px; padding: 5px 2px 6px; text-align: center; min-width: 0; }
+  .g .gl { font-size: 10px; font-weight: 700; color: var(--text-dim); letter-spacing: .2px; }
+  .g .gv { font-size: 12px; font-weight: 700; margin-top: 1px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+  .g.top { background: rgba(196,154,63,.14); }
+  .g.top .gl, .g.top .gv { color: #8a6516; }
+  .g .gv.na { color: #b9bfc6; font-weight: 600; }
+  .approx { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--card-bg-2); border-radius: 9px; padding: 7px 10px; font-size: 12px; color: var(--text-dim); }
+  .approx b { color: #8a6516; font-variant-numeric: tabular-nums; }
+  .approx .wait { flex: none; font-size: 10.5px; font-weight: 700; color: #b0762c; background: rgba(196,118,44,.12); border-radius: 99px; padding: 2px 8px; }
+  .wlink {
+    align-self: flex-start; margin-top: 2px; text-decoration: none;
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    border: 1px solid var(--border); border-radius: 99px; padding: 5px 12px;
+  }
+  .wlink:active { background: var(--card-bg-2); }
+
+  .state { text-align: center; color: var(--text-dim); font-size: 14px; padding: 60px 20px; line-height: 1.7; }
+  footer { max-width: 1500px; margin: 8px auto 0; padding: 0 16px; text-align: center; font-size: 11.5px; color: var(--text-dim); line-height: 1.7; }
+
+  #lightbox { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(15,18,22,.88); align-items: center; justify-content: center; padding: 18px; cursor: zoom-out; }
+  #lightbox.show { display: flex; }
+  #lightbox img { max-width: 100%; max-height: 100%; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="headwrap">
+    <div class="toprow">
+      <a class="back" href="./">← 图鉴</a>
+      <h1>缺卡清单</h1>
+      <div class="cur" id="cur">
+        <button data-cur="USD" class="active">US$</button>
+        <button data-cur="SGD">S$</button>
+      </div>
+    </div>
+    <div class="sumline" id="sumline">加载中…</div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<div class="toolrow">
+  <input id="q" type="search" placeholder="搜卡名 / 系列" autocomplete="off" autocapitalize="off">
+  <select id="sort" aria-label="排序">
+    <option value="set">按系列</option>
+    <option value="asc">价格 低→高</option>
+    <option value="desc">价格 高→低</option>
+  </select>
+</div>
+
+<main id="main"><div class="state">加载中…</div></main>
+<footer id="foot"></footer>
+<div id="lightbox"><img id="lightboxImg" alt=""></div>
+
+<script>
+/* ============================================================
+   缺卡清单 —— 英文版未持有的卡，实时从 index.html 的 CARDS 推导
+   （库存一更新，这里自动跟着变，不用单独维护清单）。
+
+   PC = PriceCharting 抓取结果，由 Claude 维护。键：
+     "<name>|<set>|<number>|<variant>"
+       variant: n = 普通 / 单一版本   h = 闪 / 反闪
+                1ed = 1st Edition    unl = Unlimited
+   值（美元，缺的档位写 null）：
+     { url: PriceCharting 商品页, img: 该版本的真实卡图（如真实反闪图）,
+       raw: 裸卡, g10: PSA 10, g9, g8, g7, g6, g5 }
+   没有 PC 记录的卡，暂时显示 index.html 里的周更参考价（标 ≈）。
+   ============================================================ */
+const PC_DATE = null;   // "YYYY-MM-DD" 抓取日期
+const PC = {
+};
+
+const FX = 1.292;
+const FAM_ORDER = ['Meowth', 'Psyduck', 'Slowpoke', 'Slowbro', 'Slowking', 'Quagsire', '其他'];
+const FAM_ICON = { 'Meowth': 'meowth', 'Psyduck': 'psyduck', 'Slowpoke': 'slowpoke', 'Slowbro': 'slowbro', 'Slowking': 'slowking', 'Quagsire': 'quagsire' };
+const GRADES = [['g10', 'PSA 10'], ['g9', 'PSA 9'], ['g8', 'PSA 8'], ['g7', 'PSA 7'], ['g6', 'PSA 6'], ['g5', 'PSA 5']];
+
+function family(c) {
+  if (c.fam) return c.fam;
+  const n = c.name;
+  if (/Quagsire/i.test(n)) return 'Quagsire';
+  if (/Slowking/i.test(n)) return 'Slowking';
+  if (/Slowbro/i.test(n)) return 'Slowbro';
+  if (/Slowpoke/i.test(n)) return 'Slowpoke';
+  if (/Psyduck/i.test(n)) return 'Psyduck';
+  if (/Meowth/i.test(n)) return 'Meowth';
+  return '其他';
+}
+function pcUrl(c) {
+  if (c.pc) return c.pc;
+  const num = String(c.number).replace(/#/g, '').split('/')[0].replace(/^0+/, '').trim();
+  const q = encodeURIComponent('pokemon ' + c.name + (num ? ' ' + num : ''));
+  return 'https://www.pricecharting.com/search-products?q=' + q + '&type=prices';
+}
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+let ROWS = [], activeFam = 'all', cur = 'USD';
+
+function money(usd, which) {
+  if (usd == null || isNaN(usd)) return null;
+  which = which || cur;
+  const v = which === 'SGD' ? usd * FX : usd;
+  const s = v >= 100 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2).replace(/\.00$/, '');
+  return (which === 'SGD' ? 'S$' : '$') + s;
+}
+
+function buildRows(CARDS) {
+  const commonKeys = new Set(), holoKeys = new Set(), commonImgs = new Set();
+  CARDS.forEach(c => {
+    if (c.jp) return;
+    const k = c.set + '|' + c.number;
+    if (c.holo) holoKeys.add(k); else { commonKeys.add(k); if (c.img) commonImgs.add(c.img); }
+  });
+  const rows = [];
+  CARDS.forEach((c, idx) => {
+    if (c.jp) return;
+    const dual = !c.promo && !c.no1ed;
+    const add = variant => {
+      const key = [c.name, c.set, c.number, variant].join('|');
+      const pc = PC[key] || null;
+      const fb = (variant === '1ed' ? (c.prices && c.prices.ed1) : (c.prices && c.prices.unl)) || null;
+      const sk = c.set + '|' + c.number;
+      let tag = '';
+      if (variant === '1ed') tag = '<span class="tag e1">1st Edition</span>';
+      else if (variant === 'unl') tag = '<span class="tag unl">Unlimited 无印</span>';
+      else if (variant === 'h') tag = '<span class="tag h">✦ ' + (commonKeys.has(sk) ? '反闪' : '闪') + '</span>';
+      else if (holoKeys.has(sk)) tag = '<span class="tag c">普通</span>';
+      rows.push({
+        c, idx, variant, key, pc, tag, fam: family(c),
+        raw: pc ? pc.raw : (fb ? fb.rawUSD : null),
+        fbPsa: fb ? fb.psaUSD : null,
+        img: (pc && pc.img) || c.img || '',
+        // a holo row still showing the common version's scan = placeholder image
+        altImg: !(pc && pc.img) && variant === 'h' && commonImgs.has(c.img),
+        url: (pc && pc.url) || pcUrl(c)
+      });
+    };
+    if (dual) { if (!(c.qty1ed > 0)) add('1ed'); if (!(c.qtyUnl > 0)) add('unl'); }
+    else if (!(c.qty > 0)) add(c.holo ? 'h' : 'n');
+  });
+  return rows;
+}
+
+function rowHtml(r) {
+  const c = r.c;
+  const nd = String(c.numDisplay || c.number);
+  const num = '#' + esc(nd) + (c.total && nd.indexOf('/') < 0 ? '/' + c.total : '');
+  const img = r.img
+    ? `<img src="${esc(r.img)}" alt="${esc(c.name)}" loading="lazy" onerror="this.outerHTML='<div class=noimg>图待补</div>'">`
+    : '<div class="noimg">图待补</div>';
+  const rawTxt = money(r.raw);
+  const sub = money(r.raw, cur === 'SGD' ? 'USD' : 'SGD') || '';
+  let prices;
+  if (r.pc) {
+    prices = '<div class="grades">' + GRADES.map(([k, label], i) => {
+      const m = money(r.pc[k]);
+      return `<div class="g${i === 0 ? ' top' : ''}"><div class="gl">${label}</div><div class="gv${m ? '' : ' na'}">${m || '—'}</div></div>`;
+    }).join('') + '</div>';
+  } else {
+    const p = money(r.fbPsa);
+    prices = `<div class="approx"><span>PSA 10 ${p ? '<b>≈ ' + p + '</b>' : '—'} · 其余档位待抓取</span><span class="wait">参考价</span></div>`;
+  }
+  return `<article class="wcard">
+    <div class="wimg" data-src="${esc(r.img)}">${img}${r.altImg ? '<span class="alt" title="暂用普通版的图">代图</span>' : ''}</div>
+    <div class="winfo">
+      <div class="wname">${esc(c.name)}</div>
+      <div class="wmeta">${esc(c.set)} · <b>${num}</b></div>
+      ${r.tag ? '<div class="wtags">' + r.tag + '</div>' : ''}
+      <div class="wraw"><span class="lbl">裸卡</span><span class="val${rawTxt ? '' : ' na'}">${rawTxt ? (r.pc ? '' : '≈ ') + rawTxt : '暂无价格'}</span>${sub ? '<span class="sub">' + sub + '</span>' : ''}</div>
+      <a class="wlink" href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">PriceCharting ↗</a>
+    </div>
+    ${prices}
+  </article>`;
+}
+
+function visibleRows() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const sort = document.getElementById('sort').value;
+  let rows = ROWS.filter(r => (activeFam === 'all' || r.fam === activeFam) &&
+    (!q || (r.c.name + ' ' + r.c.set + ' ' + (r.c.numDisplay || r.c.number)).toLowerCase().includes(q)));
+  if (sort !== 'set') {
+    const dir = sort === 'asc' ? 1 : -1;
+    rows = rows.slice().sort((a, b) => (a.raw == null) - (b.raw == null) || dir * ((a.raw || 0) - (b.raw || 0)) || a.idx - b.idx);
+  }
+  return rows;
+}
+const sumRaw = rows => rows.reduce((s, r) => s + (r.raw || 0), 0);
+
+function renderChips() {
+  const counts = {}; ROWS.forEach(r => { counts[r.fam] = (counts[r.fam] || 0) + 1; });
+  const chip = (id, label, n, icon) => `<button class="chip${icon ? '' : ' noicon'}${activeFam === id ? ' active' : ''}" data-fam="${id}">${icon ? `<img src="images/icons/${icon}.png" alt="">` : ''}${label} <span class="n">${n}</span></button>`;
+  document.getElementById('chips').innerHTML = chip('all', '全部', ROWS.length, '') +
+    FAM_ORDER.filter(f => counts[f]).map(f => chip(f, f, counts[f], FAM_ICON[f])).join('');
+}
+
+function render() {
+  const rows = visibleRows();
+  const main = document.getElementById('main');
+  document.getElementById('sumline').innerHTML = `英文版缺 <b>${rows.length}</b> 张 · 裸卡合计约 <b>${money(sumRaw(rows)) || '—'}</b>`;
+  if (!rows.length) { main.innerHTML = '<div class="state">没有符合条件的缺卡 🎉</div>'; return; }
+  main.innerHTML = FAM_ORDER.map(fam => {
+    const fr = rows.filter(r => r.fam === fam);
+    if (!fr.length) return '';
+    const icon = FAM_ICON[fam] ? `<img src="images/icons/${FAM_ICON[fam]}.png" alt="" loading="lazy">` : '';
+    return `<section class="sec">
+      <div class="sec-head">
+        <div class="sec-fam">${icon}<span>${fam}</span></div>
+        <div class="sec-sum">缺 <b>${fr.length}</b> 张<br>约 <b>${money(sumRaw(fr)) || '—'}</b></div>
+      </div>
+      <div class="list">${fr.map(rowHtml).join('')}</div>
+    </section>`;
+  }).join('');
+}
+
+function renderFoot() {
+  const got = ROWS.filter(r => r.pc).length;
+  document.getElementById('foot').innerHTML =
+    (got ? `PriceCharting 价格已抓取 ${got} / ${ROWS.length} 张${PC_DATE ? '（' + PC_DATE + '）' : ''}<br>` : '') +
+    (got < ROWS.length ? '标 ≈ 的是站内周更参考价（裸卡来自 Limitless），不是 PriceCharting 实时价<br>' : '') +
+    '美元 → 新币按 ' + FX + ' 换算 · 清单随库存自动更新';
+}
+
+document.getElementById('chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  activeFam = b.dataset.fam; renderChips(); render(); window.scrollTo(0, 0);
+});
+document.getElementById('cur').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  cur = b.dataset.cur;
+  document.querySelectorAll('#cur button').forEach(x => x.classList.toggle('active', x === b));
+  render();
+});
+document.getElementById('q').addEventListener('input', render);
+document.getElementById('sort').addEventListener('change', render);
+document.getElementById('main').addEventListener('click', e => {
+  const w = e.target.closest('.wimg'); if (!w || !w.dataset.src) return;
+  document.getElementById('lightboxImg').src = w.dataset.src;
+  document.getElementById('lightbox').classList.add('show');
+});
+document.getElementById('lightbox').addEventListener('click', function () { this.classList.remove('show'); });
+
+// Card data lives in index.html (single source of truth) — pull the CARDS literal out of it.
+fetch('index.html', { cache: 'no-cache' })
+  .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+  .then(html => {
+    const s = html.indexOf('const CARDS = [');
+    const e = html.indexOf('];', s);
+    if (s < 0 || e < 0) throw new Error('CARDS not found');
+    const CARDS = (new Function('return ' + html.slice(s + 'const CARDS = '.length, e + 1)))();
+    ROWS = buildRows(CARDS);
+    renderChips(); render(); renderFoot();
+  })
+  .catch(err => {
+    document.getElementById('sumline').textContent = '';
+    document.getElementById('main').innerHTML = '<div class="state">读取卡片数据失败（' + esc(err.message) + '）<br>请联网后刷新，或从主页重新进入</div>';
+  });
+
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
+</script>
+</body>
+</html>
