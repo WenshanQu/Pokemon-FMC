@@ -170,6 +170,16 @@ one dex group. Ids are arbitrary short strings (`z18`, `m117`, `pAR28`, `m203ir`
   `images/pc/`. Rows without a `PC` record fall back to the inline weekly price (shown with `≈` and a
   `参考价` tag) and holo rows borrowing the common scan show `代图`. PriceCharting can only be read
   through the user's real Chrome (Claude in Chrome), never curl — see §9.
+  **Refresh recipe (needs Chrome connected):** open any pricecharting.com page in a tab, then from
+  `javascript_tool` (a) `fetch('/search-products?q=<name> <number>&type=prices')` and read
+  `#games_table tbody tr` (`td.title a` + `td.console`) to find the variant's product path
+  (`…-reverse-holo-<n>`, `…-1st-edition-<n>`, plain = normal/unlimited), (b) `fetch('/game/<path>')`
+  and read `#full-prices table tr` (`Ungraded`, `Grade 5`…`Grade 9`, `PSA 10`) plus the `.cover img`
+  id. The fetched HTML is in **USD** (the rendered page shows SGD). Throttle ~1 req/s, run the loop
+  in the background and poll; tool output is truncated at ~1k chars, so dump results into the DOM
+  and read them with `get_page_text`. Images: `https://storage.googleapis.com/images.pricecharting.com/<id>/1600.jpg`
+  (plain download works), resized to ≤640px wide into `images/pc/`. View every image — a few are
+  user photos that need cropping to the card face.
 - **Live-price link** in the UI: `pcUrl()` builds a PriceCharting search `pokemon <name> <number>`.
   For split-finish cards (e.g. Slowbro 82 common+holo) keep the query to just name+number — **no extra
   words**. A `pc:` field on an entry overrides the generated URL.
