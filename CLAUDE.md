@@ -23,7 +23,7 @@ families and their trainer variants. Deployed on GitHub Pages: **https://wenshan
 ### Files
 | Path | Purpose |
 |------|---------|
-| `index.html` | The **entire app + all data**. `const CARDS = [...]` (~481 entries) and `const JPRICE = {...}`. |
+| `index.html` | The **entire app + all data**. `const CARDS = [...]` (~500 entries) and `const JPRICE = {...}`. |
 | `sw.js` | PWA service worker. `CACHE='fmc-v2'`; HTML network-first, images cache-first. |
 | `manifest.webmanifest`, `icons/` | PWA manifest + app icons (root `icons/`, distinct from `images/icons/`). |
 | `images/` | All card images. `images/icons/` holds the 6 dex family sprites. |
@@ -324,5 +324,5 @@ $arr=$c.Substring($c.IndexOf('const CARDS = ['),$c.IndexOf('];',$c.IndexOf('cons
 
 ## 13. Snapshot (update opportunistically)
 
-~481 card entries · `fx = 1.292` · family order Meowth → Psyduck → Slowpoke → Slowbro → Slowking →
+~500 card entries · `fx = 1.292` · family order Meowth → Psyduck → Slowpoke → Slowbro → Slowking →
 Quagsire → 其他 · price refresh runs Mondays · `check.html` retired to `archive/`.
