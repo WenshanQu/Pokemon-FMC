@@ -23,7 +23,7 @@ families and their trainer variants. Deployed on GitHub Pages: **https://wenshan
 ### Files
 | Path | Purpose |
 |------|---------|
-| `index.html` | The **entire app + all data**. `const CARDS = [...]` (~500 entries) and `const JPRICE = {...}`. |
+| `index.html` | The **entire app + all data**. `const CARDS = [...]` (~510 entries) and `const JPRICE = {...}`. |
 | `missing.html` | **缺卡清单** page (EN want list, grouped by family). Derives the list live from `index.html`'s `CARDS`; PriceCharting data lives in its own `const PC = {...}` (see §5). |
 | `sw.js` | PWA service worker. `CACHE='fmc-v2'`; HTML network-first, images cache-first. |
 | `manifest.webmanifest`, `icons/` | PWA manifest + app icons (root `icons/`, distinct from `images/icons/`). |
@@ -312,7 +312,7 @@ $arr=$c.Substring($c.IndexOf('const CARDS = ['),$c.IndexOf('];',$c.IndexOf('cons
   `ヤドラン`=Slowbro, `ヤドキング`=Slowking, `ヌオー`=Quagsire.
 - Known mappings seen so far: **Destined Rivals (SV10 EN) = JP「ロケット団の栄光」Glory of Team Rocket
   (SV10) + 「熱風のアリーナ」Hot Air Arena (SV9a)**; Great Encounters (EN) = JP DP4「月光の追跡」
-  Moonlit Pursuit + DP5; Ancient Origins = XY7; and the `CANON` map in `index.html` lists many more.
+  Moonlit Pursuit + DP5; Ancient Origins = XY7; 30th Celebration (EN `30C`) = JP M6a (same set name; JP main set is /103); and the `CANON` map in `index.html` lists many more.
 - Confirm by **viewing both images**, then merge with a shared `art` id.
 
 ---
@@ -345,5 +345,5 @@ $arr=$c.Substring($c.IndexOf('const CARDS = ['),$c.IndexOf('];',$c.IndexOf('cons
 
 ## 13. Snapshot (update opportunistically)
 
-~500 card entries · `fx = 1.292` · family order Meowth → Psyduck → Slowpoke → Slowbro → Slowking →
+~510 card entries · `fx = 1.292` · family order Meowth → Psyduck → Slowpoke → Slowbro → Slowking →
 Quagsire → 其他 · price refresh runs Mondays · `check.html` retired to `archive/`.
